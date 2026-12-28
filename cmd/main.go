@@ -7,6 +7,12 @@ import (
 	"ieat-backend/internal/config"
 )
 
+// @title           IEAT Backend API
+// @version         1.0
+// @description     Backend สำหรับแอป POS ที่แปลงรูปภาพเมนูเป็นออเดอร์
+// @BasePath        /
+// @schemes         http
+
 func main() {
 	cfg, err := config.Load()
 	if err != nil {

@@ -1,0 +1,55 @@
+basePath: /
+definitions:
+  v1.errorBody:
+    properties:
+      error:
+        example: user not found
+        type: string
+    type: object
+  v1.userResponse:
+    properties:
+      email:
+        type: string
+      id:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Backend สำหรับแอป POS ที่แปลงรูปภาพเมนูเป็นออเดอร์
+  title: IEAT Backend API
+  version: "1.0"
+paths:
+  /v1/users/{id}:
+    get:
+      description: คืนข้อมูลผู้ใช้จาก UUID
+      parameters:
+      - description: User ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.userResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.errorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/v1.errorBody'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.errorBody'
+      summary: ดึงข้อมูลผู้ใช้ตาม ID
+      tags:
+      - users
+schemes:
+- http
+swagger: "2.0"

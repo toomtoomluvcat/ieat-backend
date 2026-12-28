@@ -7,6 +7,7 @@ import (
 
 	"ieat-backend/internal/entity"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -16,9 +17,7 @@ func New(db *gorm.DB) *Repo {
 	return &Repo{db: db}
 }
 
-
-
-func (r *Repo) GetByID(ctx context.Context, id int64) (entity.Users, error) {
+func (r *Repo) GetByID(ctx context.Context, id uuid.UUID) (entity.Users, error) {
 	var u entity.Users
 	err := r.db.WithContext(ctx).Where("id = ?", id).
 		Take(&u).

@@ -3,20 +3,25 @@ package v1
 import (
 	"context"
 	"errors"
-	"strconv"
 	"time"
 
 	"ieat-backend/internal/entity"
 	"ieat-backend/internal/usecase"
 
 	"github.com/gofiber/fiber/v3"
+	"github.com/google/uuid"
 )
 
 type userController struct{ user usecase.User }
 
 type userResponse struct {
-	ID    int64  `json:"id"`
-	Email string `json:"email"`
+	ID    uuid.UUID `json:"id"`
+	Email string    `json:"email"`
+}
+
+// errorBody ใช้เฉพาะสร้างเอกสาร Swagger ตอบกลับ error
+type errorBody struct {
+	Error string `json:"error" example:"user not found"`
 }
 
 func NewUserRoutes(r fiber.Router, u usecase.User) {
@@ -24,9 +29,20 @@ func NewUserRoutes(r fiber.Router, u usecase.User) {
 	r.Get("/users/:id", c.getByID)
 }
 
+// getByID godoc
+// @Summary      ดึงข้อมูลผู้ใช้ตาม ID
+// @Description  คืนข้อมูลผู้ใช้จาก UUID
+// @Tags         users
+// @Produce      json
+// @Param        id   path      string  true  "User ID (UUID)"
+// @Success      200  {object}  userResponse
+// @Failure      400  {object}  errorBody
+// @Failure      404  {object}  errorBody
+// @Failure      500  {object}  errorBody
+// @Router       /v1/users/{id} [get]
 func (uc *userController) getByID(c fiber.Ctx) error {
-	id, err := strconv.ParseInt(c.Params("id"), 10, 64)
-	if err != nil || id <= 0 {
+	id, err := uuid.Parse(c.Params("id"))
+	if err != nil || id == uuid.Nil {
 		return errorResponse(c, fiber.StatusBadRequest, "invalid user id")
 	}
 

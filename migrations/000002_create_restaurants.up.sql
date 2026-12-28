@@ -1,4 +1,4 @@
-CREATE TABLE restaurants(
-       id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-        name VARCHAR(50) UNIQUE NOT NULL
+CREATE TABLE restaurants (
+    id   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(50) NOT NULL
 );

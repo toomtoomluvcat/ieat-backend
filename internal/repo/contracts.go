@@ -4,8 +4,10 @@ import (
 	"context"
 
 	"ieat-backend/internal/entity"
+
+	"github.com/google/uuid"
 )
 
 type UserRepo interface {
-	GetByID(ctx context.Context, id int64) (entity.Users, error)
+	GetByID(ctx context.Context, id uuid.UUID) (entity.Users, error)
 }
