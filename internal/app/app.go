@@ -33,6 +33,7 @@ func Run(cfg config.Config) error {
 
 	server.Use(swagger.New(swagger.Config{
 		BasePath:    "/",
+		FilePath:    "swagger.json", // ใช้เป็น URL ของ spec: /swagger.json
 		FileContent: []byte(docs.SwaggerInfo.ReadDoc()),
 		Path:        "swagger",
 		Title:       "IEAT Backend API",
