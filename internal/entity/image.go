@@ -8,4 +8,4 @@ type Image struct {
 	OrderID  uuid.UUID `gorm:"column:order_id;type:uuid;not null"`
 }
 
-func (Image) TableName() string { return "images" }
+func (Image) TableName() string { return "image" }
