@@ -4,10 +4,15 @@ import (
 	"context"
 
 	"ieat-backend/internal/entity"
-
-	"github.com/google/uuid"
 )
 
-type User interface {
-	GetUser(ctx context.Context, id uuid.UUID) (entity.Users, error)
+type Users interface {
+	GetUser(ctx context.Context, id uint) (entity.Users, error)
+	// LoginByEmail หา user จาก email ถ้ายังไม่มีจะสร้างให้
+	LoginByEmail(ctx context.Context, email string) (entity.Users, error)
+}
+
+type Sales interface {
+	GetDailySales(ctx context.Context, email string, days int) ([]entity.DailySales, error)
+	GetTopMenus(ctx context.Context, email string, date string, limit int) ([]entity.TopMenu, error)
 }

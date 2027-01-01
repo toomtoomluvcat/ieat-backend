@@ -9,7 +9,7 @@ import (
 
 // @title           IEAT Backend API
 // @version         1.0
-// @description     Backend สำหรับแอป POS ที่แปลงรูปภาพเมนูเป็นออเดอร์
+// @description     Backend for a POS app that turns menu images into orders
 // @BasePath        /
 // @schemes         http
 

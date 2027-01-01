@@ -1,33 +1,128 @@
 basePath: /
 definitions:
+  v1.dailySaleResponse:
+    properties:
+      date:
+        example: "2027-01-01"
+        type: string
+      total:
+        type: integer
+    type: object
   v1.errorBody:
     properties:
       error:
         example: user not found
         type: string
     type: object
+  v1.salesResponse:
+    properties:
+      sales:
+        items:
+          $ref: '#/definitions/v1.dailySaleResponse'
+        type: array
+    type: object
+  v1.topMenuResponse:
+    properties:
+      name:
+        type: string
+      total:
+        type: integer
+    type: object
+  v1.topMenusResponse:
+    properties:
+      topmenus:
+        items:
+          $ref: '#/definitions/v1.topMenuResponse'
+        type: array
+    type: object
   v1.userResponse:
     properties:
       email:
         type: string
       id:
-        type: string
+        type: integer
     type: object
 info:
   contact: {}
-  description: Backend สำหรับแอป POS ที่แปลงรูปภาพเมนูเป็นออเดอร์
+  description: Backend for a POS app that turns menu images into orders
   title: IEAT Backend API
   version: "1.0"
 paths:
-  /v1/users/{id}:
+  /api/v1/me/sales:
     get:
-      description: คืนข้อมูลผู้ใช้จาก UUID
+      description: Returns total sales per day for the past number of days, including
+        today, newest first
       parameters:
-      - description: User ID (UUID)
+      - default: 7
+        description: Number of days to look back
+        in: query
+        maximum: 30
+        minimum: 1
+        name: days
+        type: integer
+      produces:
+      - application/json
+      - text/plain
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.salesResponse'
+        "400":
+          description: days must be between 1 and 30
+          schema:
+            type: string
+        "500":
+          description: internal server error
+          schema:
+            type: string
+      summary: Daily sales of the restaurant
+      tags:
+      - sales
+  /api/v1/me/sales/top-menus:
+    get:
+      description: Returns the menus with the highest revenue on the given date, highest
+        first. total is the revenue, not the quantity sold
+      parameters:
+      - description: Date (YYYY-MM-DD). Defaults to today in Thailand time
+        format: date
+        in: query
+        name: date
+        type: string
+      - default: 5
+        description: Maximum number of menus to return
+        in: query
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      - text/plain
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.topMenusResponse'
+        "400":
+          description: invalid limit or date
+          schema:
+            type: string
+        "500":
+          description: internal server error
+          schema:
+            type: string
+      summary: Top menus by revenue for a day
+      tags:
+      - sales
+  /api/v1/users/{id}:
+    get:
+      description: Returns the user with the given ID
+      parameters:
+      - description: User ID
         in: path
         name: id
         required: true
-        type: string
+        type: integer
       produces:
       - application/json
       responses:
@@ -47,9 +142,70 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/v1.errorBody'
-      summary: ดึงข้อมูลผู้ใช้ตาม ID
+      summary: Get a user by ID
       tags:
       - users
+  /v1/auth/google/callback:
+    get:
+      description: Called by Google. On success, sets the session cookie and redirects
+        back to the frontend
+      parameters:
+      - description: State value from the login step
+        in: query
+        name: state
+        required: true
+        type: string
+      - description: Authorization code from Google
+        in: query
+        name: code
+        type: string
+      - description: Error from Google
+        in: query
+        name: error
+        type: string
+      responses:
+        "302":
+          description: Found
+      summary: Handle the Google login callback
+      tags:
+      - auth
+  /v1/auth/google/login:
+    get:
+      description: Open directly in a browser. Redirects to the Google sign-in page
+      responses:
+        "302":
+          description: Found
+      summary: Start Google login
+      tags:
+      - auth
+  /v1/auth/logout:
+    post:
+      responses:
+        "204":
+          description: No Content
+      summary: Log out
+      tags:
+      - auth
+  /v1/auth/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.userResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.errorBody'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.errorBody'
+      summary: Get the signed-in user
+      tags:
+      - auth
 schemes:
 - http
 swagger: "2.0"

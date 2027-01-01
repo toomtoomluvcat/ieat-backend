@@ -3,12 +3,12 @@ package entity
 import (
 	"errors"
 
-	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 var ErrorRestaurantNotFound = errors.New("restaurant not found")
 
-type Restaurants struct{
-	ID uuid.UUID `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+type Restaurants struct {
+	gorm.Model
 	Name string
 }

@@ -1,11 +1,20 @@
 package entity
 
-import "github.com/google/uuid"
+import (
+	"errors"
+
+	"gorm.io/gorm"
+)
+
+var (
+	ErrorCategoryNameRequire = errors.New("category name is require")
+	ErrorCategoryNameToolong = errors.New("category name must not exceed 100 characters")
+)
 
 type Category struct {
-	ID           uuid.UUID `gorm:"column:id;type:uuid;primaryKey;default:gen_random_uuid()"`
-	Name         string    `gorm:"column:name;size:50;not null"`
-	RestaurantID uuid.UUID `gorm:"column:restaurant_id;type:uuid;not null"`
+	gorm.Model
+	Name         string `gorm:"column:name;size:50;not null"`
+	RestaurantID uint   `gorm:"column:restaurant_id;not null"`
 }
 
 func (Category) TableName() string { return "categories" }

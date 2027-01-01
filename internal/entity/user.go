@@ -3,13 +3,13 @@ package entity
 import (
 	"errors"
 
-	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 var ErrUserNotFound = errors.New("user not found")
 
 type Users struct {
-	ID           uuid.UUID `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	gorm.Model
 	Email        string
-	RestaurantID uuid.UUID
+	RestaurantID *uint `gorm:"column:restaurant_id"` // nil = ยังไม่มีร้าน
 }

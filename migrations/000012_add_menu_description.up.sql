@@ -1,0 +1,1 @@
+ALTER TABLE menu ADD COLUMN description TEXT NOT NULL DEFAULT '';

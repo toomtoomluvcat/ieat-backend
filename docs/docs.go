@@ -15,20 +15,114 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/v1/users/{id}": {
+        "/api/v1/me/sales": {
             "get": {
-                "description": "คืนข้อมูลผู้ใช้จาก UUID",
+                "description": "Returns total sales per day for the past number of days, including today, newest first",
+                "produces": [
+                    "application/json",
+                    "text/plain"
+                ],
+                "tags": [
+                    "sales"
+                ],
+                "summary": "Daily sales of the restaurant",
+                "parameters": [
+                    {
+                        "maximum": 30,
+                        "minimum": 1,
+                        "type": "integer",
+                        "default": 7,
+                        "description": "Number of days to look back",
+                        "name": "days",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/v1.salesResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "days must be between 1 and 30",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/me/sales/top-menus": {
+            "get": {
+                "description": "Returns the menus with the highest revenue on the given date, highest first. total is the revenue, not the quantity sold",
+                "produces": [
+                    "application/json",
+                    "text/plain"
+                ],
+                "tags": [
+                    "sales"
+                ],
+                "summary": "Top menus by revenue for a day",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Date (YYYY-MM-DD). Defaults to today in Thailand time",
+                        "name": "date",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "default": 5,
+                        "description": "Maximum number of menus to return",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/v1.topMenusResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid limit or date",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/users/{id}": {
+            "get": {
+                "description": "Returns the user with the given ID",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "users"
                 ],
-                "summary": "ดึงข้อมูลผู้ใช้ตาม ID",
+                "summary": "Get a user by ID",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "User ID (UUID)",
+                        "type": "integer",
+                        "description": "User ID",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -61,15 +155,153 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/v1/auth/google/callback": {
+            "get": {
+                "description": "Called by Google. On success, sets the session cookie and redirects back to the frontend",
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Handle the Google login callback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "State value from the login step",
+                        "name": "state",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Authorization code from Google",
+                        "name": "code",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Error from Google",
+                        "name": "error",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Found"
+                    }
+                }
+            }
+        },
+        "/v1/auth/google/login": {
+            "get": {
+                "description": "Open directly in a browser. Redirects to the Google sign-in page",
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Start Google login",
+                "responses": {
+                    "302": {
+                        "description": "Found"
+                    }
+                }
+            }
+        },
+        "/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Log out",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/v1/auth/me": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Get the signed-in user",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/v1.userResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/v1.errorBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/v1.errorBody"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
+        "v1.dailySaleResponse": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "type": "string",
+                    "example": "2027-01-01"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
         "v1.errorBody": {
             "type": "object",
             "properties": {
                 "error": {
                     "type": "string",
                     "example": "user not found"
+                }
+            }
+        },
+        "v1.salesResponse": {
+            "type": "object",
+            "properties": {
+                "sales": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/v1.dailySaleResponse"
+                    }
+                }
+            }
+        },
+        "v1.topMenuResponse": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "v1.topMenusResponse": {
+            "type": "object",
+            "properties": {
+                "topmenus": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/v1.topMenuResponse"
+                    }
                 }
             }
         },
@@ -80,7 +312,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "id": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         }
@@ -94,7 +326,7 @@ var SwaggerInfo = &swag.Spec{
 	BasePath:         "/",
 	Schemes:          []string{"http"},
 	Title:            "IEAT Backend API",
-	Description:      "Backend สำหรับแอป POS ที่แปลงรูปภาพเมนูเป็นออเดอร์",
+	Description:      "Backend for a POS app that turns menu images into orders",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",
